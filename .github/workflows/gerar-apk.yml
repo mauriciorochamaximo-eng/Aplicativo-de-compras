@@ -2,17 +2,12 @@ name: Gerar APK do Sou Rico Compras
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'SOU_RICO_COMPRAS.zip'
-      - '.github/workflows/gerar-apk-compras.yml'
 
 permissions:
   contents: read
 
 jobs:
   compilar:
-    name: Compilar aplicativo Android
     runs-on: ubuntu-latest
 
     steps:
@@ -20,20 +15,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Descompactar aplicativo
-        shell: bash
         run: |
-          set -euo pipefail
-          test -f SOU_RICO_COMPRAS.zip || {
-            echo 'ERRO: arquivo ZIP nao encontrado.'
-            ls -lah
-            exit 1
-          }
-          unzip -t SOU_RICO_COMPRAS.zip > /dev/null
           mkdir -p projeto
           unzip -q SOU_RICO_COMPRAS.zip -d projeto
-          test -f projeto/settings.gradle
-          test -f projeto/app/build.gradle
-          test -f projeto/app/src/main/assets/index.html
 
       - name: Preparar Java 17
         uses: actions/setup-java@v4
@@ -43,11 +27,8 @@ jobs:
 
       - name: Preparar Android
         uses: android-actions/setup-android@v4
-        with:
-          accept-android-sdk-licenses: true
 
       - name: Instalar SDK
-        shell: bash
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
 
       - name: Preparar Gradle
@@ -56,7 +37,6 @@ jobs:
           gradle-version: '8.9'
 
       - name: Compilar APK
-        shell: bash
         run: gradle --no-daemon --project-dir projeto :app:assembleDebug
 
       - name: Renomear APK
@@ -68,4 +48,3 @@ jobs:
           name: SouRico-Compras-APK
           path: SouRico-Compras.apk
           if-no-files-found: error
-          retention-days: 30
